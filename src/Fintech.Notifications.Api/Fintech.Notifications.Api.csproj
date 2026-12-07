@@ -25,4 +25,11 @@
           DestinationFiles="$(MSBuildProjectDirectory)/appsettings.Development.json"
           Condition="!Exists('$(MSBuildProjectDirectory)/appsettings.Development.json')" />
   </Target>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
 </Project>
