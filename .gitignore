@@ -7,9 +7,5 @@ artifacts/
 *.user
 *.suo
 
-**/appsettings.json
-**/appsettings.*.json
-!**/appsettings.example.json
 .env
 .env.*
-!.env.example
