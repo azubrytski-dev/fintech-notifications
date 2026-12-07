@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fintech.Notifications.Api/Fintech.Notifications.Api.csproj" />
+    <Project Path="src/Fintech.Notifications.Application/Fintech.Notifications.Application.csproj" />
+    <Project Path="src/Fintech.Notifications.Domain/Fintech.Notifications.Domain.csproj" />
+    <Project Path="src/Fintech.Notifications.Infrastructure/Fintech.Notifications.Infrastructure.csproj" />
+    <Project Path="src/Fintech.Notifications.Migrations/Fintech.Notifications.Migrations.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fintech.Notifications.IntegrationTests/Fintech.Notifications.IntegrationTests.csproj" />
+    <Project Path="tests/Fintech.Notifications.UnitTests/Fintech.Notifications.UnitTests.csproj" />
+  </Folder>
+</Solution>

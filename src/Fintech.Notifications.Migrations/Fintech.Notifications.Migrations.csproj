@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <EmbeddedResource Include="Scripts/*.sql"
+                      LogicalName="Fintech.Notifications.Infrastructure.Persistence.Migrations.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Seed.sql" />
+  </ItemGroup>
+</Project>

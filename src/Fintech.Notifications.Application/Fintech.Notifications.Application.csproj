@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Fintech.Notifications.Domain/Fintech.Notifications.Domain.csproj" />
+  </ItemGroup>
+</Project>
