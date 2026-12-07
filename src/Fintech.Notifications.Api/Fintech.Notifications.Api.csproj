@@ -1,30 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <ItemGroup>
-    <ProjectReference Include="../Fintech.Notifications.Application/Fintech.Notifications.Application.csproj" />
-    <ProjectReference Include="../Fintech.Notifications.Infrastructure/Fintech.Notifications.Infrastructure.csproj" />
-  </ItemGroup>
-
   <PropertyGroup>
     <UserSecretsId>Fintech.Notifications.Api-667e2f0d-1496-4432-826c-c6a03ebdb9c2</UserSecretsId>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Content Remove="appsettings*.json" />
-    <Content Include="appsettings.example.json"
-             Link="appsettings.json"
-             TargetPath="appsettings.json"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="appsettings.Development.json"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="Never" />
-  </ItemGroup>
-
-  <Target Name="CreateDevelopmentSettings" BeforeTargets="PrepareForBuild">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)/appsettings.example.json"
-          DestinationFiles="$(MSBuildProjectDirectory)/appsettings.Development.json"
-          Condition="!Exists('$(MSBuildProjectDirectory)/appsettings.Development.json')" />
-  </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
@@ -32,4 +9,15 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Remove="appsettings*.json" />
+    <Content Include="appsettings.example.json" Link="appsettings.json" TargetPath="appsettings.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <Target Name="CreateDevelopmentSettings" BeforeTargets="PrepareForBuild">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/appsettings.example.json"
+          DestinationFiles="$(MSBuildProjectDirectory)/appsettings.Development.json"
+          Condition="!Exists('$(MSBuildProjectDirectory)/appsettings.Development.json')" />
+  </Target>
 </Project>

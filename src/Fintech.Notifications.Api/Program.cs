@@ -1,61 +1,46 @@
-using Fintech.Notifications.Api.Dispatching;
-using Fintech.Notifications.Api.Endpoints;
+using System.Text.Json.Serialization;
+using Fintech.Notifications.Api.Data;
 using Fintech.Notifications.Api.Errors;
-using Fintech.Notifications.Application.Dispatching;
-using Fintech.Notifications.Application.Notifications;
-using Fintech.Notifications.Application.Persistence;
-using Fintech.Notifications.Infrastructure;
-using Fintech.Notifications.Infrastructure.Sms;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Fintech.Notifications.Api.Integrations.MessageBird;
+using Fintech.Notifications.Api.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
-builder.Services.AddPersistence(builder.Configuration.GetConnectionString("Notifications"));
-
-var providerMode = (builder.Configuration["Sms:Provider"] ?? "MessageBird", builder.Configuration["Sms:Mode"] ?? "Test") switch
-{
-    ("MessageBird", "Test") => "MessageBirdTest",
-    ("Fake", "Test") => "Fake",
-    _ => throw new InvalidOperationException("Use Sms:Provider=MessageBird or Fake with Sms:Mode=Test.")
-};
-builder.Services.AddScoped(services => new NotificationService(services.GetRequiredService<INotificationStore>(), providerMode));
-
-var dispatcherOptions = builder.Configuration.GetSection("Dispatcher").Get<DispatcherOptions>() ?? new DispatcherOptions();
-dispatcherOptions.Validate();
-if (providerMode == "MessageBirdTest")
-{
-    var options = MessageBirdOptions.FromConfiguration(builder.Configuration);
-    builder.Services.AddMessageBird(options, TimeSpan.FromSeconds(dispatcherOptions.SendTimeoutSeconds));
-}
-else
-{
-    var scenarioName = builder.Configuration["Sms:FakeScenario"] ?? "Success";
-    if (!Enum.TryParse<FakeSmsScenario>(scenarioName, out var scenario) || !Enum.IsDefined(scenario))
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(
+    builder.Configuration.GetConnectionString("Notifications")
+        ?? throw new InvalidOperationException("ConnectionStrings:Notifications is required.")));
+builder.Services.AddSingleton<TemplateRenderer>();
+builder.Services.AddScoped<SmsService>();
+builder.Services.AddOptions<MessageBirdOptions>()
+    .BindConfiguration("Sms")
+    .Validate(options => { options.Validate(); return true; })
+    .ValidateOnStart();
+builder.Services.AddHttpClient<MessageBirdClient>(client =>
     {
-        throw new InvalidOperationException("Sms:FakeScenario must be Success, RetryOnce, PermanentFailure, or Unknown.");
-    }
-
-    builder.Services.AddSingleton<ISmsGateway>(new FakeSmsGateway(scenario));
-}
-
-if (dispatcherOptions.Enabled)
-{
-    builder.Services.AddSingleton(dispatcherOptions);
-    builder.Services.AddSingleton<DispatchService>();
-    builder.Services.AddHostedService<DispatcherWorker>();
-}
+        client.BaseAddress = new Uri("https://rest.messagebird.com/");
+        client.Timeout = TimeSpan.FromSeconds(15);
+        client.MaxResponseContentBufferSize = 65536;
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
 
 var app = builder.Build();
-
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.MapNotificationEndpoints();
-app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
-
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.MapControllers();
 app.Run();
 
 public partial class Program;

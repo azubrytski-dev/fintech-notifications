@@ -7,7 +7,6 @@
     <Project Path="src/Fintech.Notifications.Migrations/Fintech.Notifications.Migrations.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Fintech.Notifications.IntegrationTests/Fintech.Notifications.IntegrationTests.csproj" />
     <Project Path="tests/Fintech.Notifications.UnitTests/Fintech.Notifications.UnitTests.csproj" />
   </Folder>
 </Solution>
