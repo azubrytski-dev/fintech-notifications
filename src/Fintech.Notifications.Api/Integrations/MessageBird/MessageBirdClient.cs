@@ -56,19 +56,19 @@ public sealed class MessageBirdClient(HttpClient client, IOptions<MessageBirdOpt
                 : messageId is null && statusCode is 400 or 401 or 402 or 403 or 404 or 405 or 413 or 414 or 415 or 422 or 429
                     ? SmsStatus.Failed
                     : SmsStatus.Unknown;
-            return new(status, messageId, JsonSerializer.Serialize(new { httpStatus = statusCode, body = responseBody }));
+            return new MessageBirdResponse(status, messageId, JsonSerializer.Serialize(new { httpStatus = statusCode, body = responseBody }));
         }
         catch (OperationCanceledException)
         {
             // Once sending has begun, either timeout or cancellation can hide an accepted request.
-            return new(SmsStatus.Unknown, null, JsonSerializer.Serialize(new
+            return new MessageBirdResponse(SmsStatus.Unknown, null, JsonSerializer.Serialize(new
             {
                 error = cancellationToken.IsCancellationRequested ? "RequestCancelled" : "MessageBirdTimeout"
             }));
         }
         catch (HttpRequestException)
         {
-            return new(SmsStatus.Unknown, null, "{\"error\":\"MessageBirdTransportError\"}");
+            return new MessageBirdResponse(SmsStatus.Unknown, null, "{\"error\":\"MessageBirdTransportError\"}");
         }
     }
 }
