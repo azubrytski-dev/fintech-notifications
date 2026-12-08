@@ -11,7 +11,9 @@ public sealed class TemplateRenderer
     public string Render(string template, Customer customer)
     {
         if (string.IsNullOrWhiteSpace(template))
+        {
             throw new FormatException("The SMS template is empty.");
+        }
 
         var values = new Dictionary<string, string>
         {
@@ -24,11 +26,16 @@ public sealed class TemplateRenderer
         var remainder = Placeholder.Replace(template, match =>
             values.ContainsKey(match.Groups[1].Value) ? "" : throw new FormatException("Unsupported SMS template placeholder."));
         if (remainder.Contains('{') || remainder.Contains('}'))
+        {
             throw new FormatException("Malformed SMS template placeholder.");
+        }
 
         var body = Placeholder.Replace(template, match => values[match.Groups[1].Value]);
         if (body.Contains('{') || body.Contains('}') || body.Length > 1600)
+        {
             throw new FormatException("The rendered SMS contains unresolved placeholders or exceeds 1600 characters.");
+        }
+
         return body;
     }
 }

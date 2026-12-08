@@ -10,10 +10,12 @@ public sealed class SmsService(AppDbContext db, TemplateRenderer renderer, Messa
     public async Task<SmsMessage> SendAsync(string creditNumber, TemplateType templateType, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(creditNumber) || creditNumber.Trim().Length > 100 || !Enum.IsDefined(templateType))
+        {
             throw new ArgumentException("A credit number and supported template type are required.");
+        }
 
         var customer = await db.Customers.AsNoTracking().SingleOrDefaultAsync(x => x.CreditNumber == creditNumber.Trim(), cancellationToken)
-            ?? throw new KeyNotFoundException("Customer not found.");
+                       ?? throw new KeyNotFoundException("Customer not found.");
         var template = await db.SmsTemplates.AsNoTracking().SingleOrDefaultAsync(x => x.Type == templateType, cancellationToken)
             ?? throw new KeyNotFoundException("SMS template not found.");
         var body = renderer.Render(template.Body, customer);

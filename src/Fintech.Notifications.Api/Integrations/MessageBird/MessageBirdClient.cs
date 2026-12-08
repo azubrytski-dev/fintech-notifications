@@ -39,9 +39,14 @@ public sealed class MessageBirdClient(HttpClient client, IOptions<MessageBirdOpt
                     if (root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
                         && id.GetString() is { Length: > 0 and <= 128 } value
                         && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+                    {
                         messageId = value;
+                    }
+
                     if (root.TryGetProperty("errors", out var errors))
+                    {
                         hasErrors = errors.ValueKind != JsonValueKind.Array || errors.GetArrayLength() > 0;
+                    }
                 }
             }
             catch (JsonException) { /* Keep the response; an unparseable success is ambiguous. */ }

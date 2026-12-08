@@ -70,8 +70,15 @@ public sealed class SmsApiTests
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var template = await db.SmsTemplates.FindAsync(1);
-            if (malformed) template!.Body = "{Unsupported}";
-            else db.SmsTemplates.Remove(template!);
+            if (malformed)
+            {
+                template!.Body = "{Unsupported}";
+            }
+            else
+            {
+                db.SmsTemplates.Remove(template!);
+            }
+
             await db.SaveChangesAsync();
         }
         var response = await client.PostAsJsonAsync("/api/sms", new { creditNumber = "CR-001", templateType = "Reminder" });
