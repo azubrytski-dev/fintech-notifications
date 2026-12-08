@@ -4,9 +4,10 @@ using Fintech.Notifications.Api.Models;
 
 namespace Fintech.Notifications.Api.Services;
 
-public sealed class TemplateRenderer
+public sealed partial class TemplateRenderer
 {
-    private static readonly Regex Placeholder = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    [GeneratedRegex(@"\{([^{}]*)\}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Placeholder();
 
     public string Render(string template, Customer customer)
     {
@@ -23,14 +24,14 @@ public sealed class TemplateRenderer
             ["DueDate"] = customer.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         };
 
-        var remainder = Placeholder.Replace(template, match =>
+        var remainder = Placeholder().Replace(template, match =>
             values.ContainsKey(match.Groups[1].Value) ? "" : throw new FormatException("Unsupported SMS template placeholder."));
         if (remainder.Contains('{') || remainder.Contains('}'))
         {
             throw new FormatException("Malformed SMS template placeholder.");
         }
 
-        var body = Placeholder.Replace(template, match => values[match.Groups[1].Value]);
+        var body = Placeholder().Replace(template, match => values[match.Groups[1].Value]);
         if (body.Contains('{') || body.Contains('}') || body.Length > 1600)
         {
             throw new FormatException("The rendered SMS contains unresolved placeholders or exceeds 1600 characters.");
