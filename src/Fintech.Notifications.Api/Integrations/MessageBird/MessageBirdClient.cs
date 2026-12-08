@@ -60,7 +60,6 @@ public sealed class MessageBirdClient(HttpClient client, IOptions<MessageBirdOpt
         }
         catch (OperationCanceledException)
         {
-            // Once sending has begun, either timeout or cancellation can hide an accepted request.
             return new MessageBirdResponse(SmsStatus.Unknown, null, JsonSerializer.Serialize(new
             {
                 error = cancellationToken.IsCancellationRequested ? "RequestCancelled" : "MessageBirdTimeout"

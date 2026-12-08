@@ -16,7 +16,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             DbUpdateException or DbException => (503, "Database operation failed. Check existing SMS results before resubmitting."),
             _ => (500, "The operation could not be completed. Check existing SMS results before resubmitting.")
         };
-        // Exception messages may contain connection details or customer data.
+
         logger.LogWarning("Request failed with HTTP {Status}; exception type {ExceptionType}.", status, exception.GetType().Name);
         await Results.Problem(statusCode: status, title: title).ExecuteAsync(context);
         return true;

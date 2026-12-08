@@ -22,7 +22,7 @@ public sealed class TemplateRenderer
             ["Amount"] = customer.Amount.ToString("F2", CultureInfo.InvariantCulture),
             ["DueDate"] = customer.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         };
-        // Validate the source before replacing, so replacement values are never reinterpreted.
+
         var remainder = Placeholder.Replace(template, match =>
             values.ContainsKey(match.Groups[1].Value) ? "" : throw new FormatException("Unsupported SMS template placeholder."));
         if (remainder.Contains('{') || remainder.Contains('}'))
